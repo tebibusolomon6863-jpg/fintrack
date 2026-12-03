@@ -1,16 +1,17 @@
-
 import { SignJWT, jwtVerify } from "jose";
 import { hasPermission, type Permission } from "./permissions";
 import { cookies } from "next/headers";
 import pool from "@/lib/db";
 
-const secretKey = process.env.SESSION_SECRET;
+function getEncodedKey() {
+  const secretKey = process.env.SESSION_SECRET;
 
-if (!secretKey) {
-  throw new Error("SESSION_SECRET is not configured.");
+  if (!secretKey) {
+    throw new Error("SESSION_SECRET is not configured.");
+  }
+
+  return new TextEncoder().encode(secretKey);
 }
-
-const encodedKey = new TextEncoder().encode(secretKey);
 
 // Create a secure login session
 export async function createSession(userId: string, role: string) {
@@ -18,7 +19,7 @@ export async function createSession(userId: string, role: string) {
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime("8h")
-    .sign(encodedKey);
+    .sign(getEncodedKey());
 
   const cookieStore = await cookies();
 
@@ -31,18 +32,17 @@ export async function createSession(userId: string, role: string) {
   });
 }
 
-
 // Verify the login session
 export async function getSession() {
-  const cookieStore = await cookies();
-  const token = cookieStore.get("fintrack_session")?.value;
-
-  if (!token) {
-    return null;
-  }
-
   try {
-    const { payload } = await jwtVerify(token, encodedKey);
+    const cookieStore = await cookies();
+    const token = cookieStore.get("fintrack_session")?.value;
+
+    if (!token) {
+      return null;
+    }
+
+    const { payload } = await jwtVerify(token, getEncodedKey());
     const userId = String(payload.userId);
 
     if (!userId || userId === "undefined" || userId === "null") {
