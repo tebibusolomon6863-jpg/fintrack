@@ -1,8 +1,11 @@
 
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import pool from "@/lib/db";
 import { checkPermission } from "@/lib/auth/session";
+
 export async function GET(request: Request) {
+  await connection();
+
   try {
     const allowed = await checkPermission("audit_logs:view");
 
@@ -15,6 +18,7 @@ export async function GET(request: Request) {
         { status: 403 }
       );
     }
+
     const { searchParams } = new URL(request.url);
 
     const search = searchParams.get("search") || "";

@@ -1,9 +1,10 @@
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth/session";
 
 export async function GET() {
-  try {
-    const session = await getSession();
+  await connection();
+
+  try {    const session = await getSession();
 
     if (!session) {
       return NextResponse.json(

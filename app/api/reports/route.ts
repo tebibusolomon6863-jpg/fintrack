@@ -1,8 +1,10 @@
 
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import pool from "@/lib/db";
 
 export async function GET(request: Request) {
+  await connection();
+
   try {
     const { searchParams } = new URL(request.url);
 
